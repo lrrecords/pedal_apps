@@ -85,6 +85,9 @@
 #btlab .pi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #btlab .pi:hover{border-color:var(--blue)}
 #btlab .pi .nm{cursor:pointer;color:var(--blue);word-break:break-word;flex:1;background:none;border:none;text-align:left;padding:0;text-transform:uppercase}
+#btlab .pi .ed{color:var(--muted);background:none;border:none;font-size:15px;cursor:pointer;padding:0 4px}
+#btlab .pi .ed:hover{color:var(--blue)}
+#btlab .pi input.rn{flex:1;min-width:0;padding:5px 8px;font-size:13px}
 #btlab .pi .x{color:#ff4444;background:none;border:none;font-size:18px;cursor:pointer;padding:0 4px}
 #btlab .empty{color:#555;font-size:13px;grid-column:1/-1}
 #btlab .note{font-size:12px;color:#888}
@@ -256,6 +259,23 @@
 
   var EQ_BANDS = ['31.25', '62.5', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
   function eq(arr, extra) { var v = {}; arr.forEach(function (x, i) { v['b' + i] = x; }); return Object.assign(v, extra || {}); }
+  // Generic amp layouts. Guitar: gain, bass, mid, treble, presence, master.
+  // Bass: presence is swapped for a SHAPE switch (flat / contour scoop / ultra-low).
+  function GUITAR_AMP(g, b, m, t, p, mv) {
+    return [
+      { title: 'PREAMP', controls: [K('gain', 'GAIN', g)] },
+      { title: 'EQ', controls: [K('bass', 'BASS', b), K('mid', 'MID', m), K('treble', 'TREBLE', t), K('presence', 'PRESENCE', p)] },
+      { title: 'OUTPUT', controls: [K('master', 'MASTER', mv)] }
+    ];
+  }
+  function BASS_AMP(g, b, m, t, mv, shape) {
+    return [
+      { title: 'PREAMP', controls: [K('gain', 'GAIN', g)] },
+      { title: 'EQ', controls: [K('bass', 'BASS', b), K('mid', 'MID', m), K('treble', 'TREBLE', t)] },
+      { title: 'SHAPE', controls: [SW('shape', 'CONTOUR / ULTRA LO', ['FLAT', 'CONTOUR', 'ULTRA LO'], shape)] },
+      { title: 'OUTPUT', controls: [K('master', 'MASTER', mv)] }
+    ];
+  }
 
   var DEVICES = [
     {
@@ -382,6 +402,94 @@
         { n: 'Warm Lead', v: { tone: 3.5, level: 6, dist: 7 } }
       ]
     },
+    /* ---------- Generic amp types (no brands): same knob layout across each family ---------- */
+    {
+      id: 'amp-clean-american', kind: 'amp', name: 'CLEAN AMERICAN', maker: '', model: 'Clean American',
+      category: 'Clean combo amp', inst: ['guitar'], acc: '#4fc3f7',
+      tag: 'GENERIC AMP // CLEAN AMERICAN',
+      notes: 'Big, bright, scooped clean headroom with sparkle up top. Stays clean loud, so it takes pedals well. If it gets harsh, pull PRESENCE back before TREBLE.',
+      groups: GUITAR_AMP(3, 6, 4, 6, 5, 4),
+      presets: [
+        { n: 'Sparkle Clean', v: { gain: 3, bass: 5, mid: 4, treble: 7, presence: 6, master: 5 } },
+        { n: 'Country Chicken Pickin', v: { gain: 3.5, bass: 4, mid: 5, treble: 7.5, presence: 6, master: 5 } },
+        { n: 'Funk Rhythm', v: { gain: 2.5, bass: 4, mid: 6, treble: 6.5, presence: 5, master: 5 } },
+        { n: 'Jazz Warm', v: { gain: 3, bass: 6.5, mid: 5, treble: 3.5, presence: 3, master: 4 } },
+        { n: 'Pedal Platform', v: { gain: 3, bass: 5, mid: 5, treble: 5.5, presence: 5, master: 5 } },
+        { n: 'Edge of Breakup', v: { gain: 6, bass: 5, mid: 6, treble: 6, presence: 5, master: 6 } }
+      ]
+    },
+    {
+      id: 'amp-british-crunch', kind: 'amp', name: 'BRITISH CRUNCH', maker: '', model: 'British Crunch',
+      category: 'Crunch head', inst: ['guitar'], acc: '#e2b04a',
+      tag: 'GENERIC AMP // BRITISH CRUNCH',
+      notes: 'Mid-forward crunch that cleans up when you roll the guitar volume back. MID does most of the work here - keep it past noon for classic rock.',
+      groups: GUITAR_AMP(6, 5, 7, 6, 5, 5),
+      presets: [
+        { n: 'Classic Rock Rhythm', v: { gain: 6, bass: 5, mid: 7, treble: 6, presence: 5, master: 5 } },
+        { n: 'AC-Style Chime Crunch', v: { gain: 4.5, bass: 4, mid: 6, treble: 7, presence: 6, master: 5 } },
+        { n: 'Hot-Rodded Lead', v: { gain: 8.5, bass: 5, mid: 8, treble: 6, presence: 6, master: 5 } },
+        { n: 'Blues Bite', v: { gain: 5, bass: 5, mid: 6.5, treble: 5.5, presence: 4.5, master: 5 } },
+        { n: 'Punk Wall', v: { gain: 7.5, bass: 6, mid: 6, treble: 6.5, presence: 6, master: 6 } }
+      ]
+    },
+    {
+      id: 'amp-high-gain-modern', kind: 'amp', name: 'HIGH-GAIN MODERN', maker: '', model: 'High-Gain Modern',
+      category: 'High-gain head', inst: ['guitar'], acc: '#ff2a2a',
+      tag: 'GENERIC AMP // HIGH-GAIN MODERN',
+      notes: 'Tight, saturated modern metal voice. Less GAIN than you think keeps palm mutes tight - add a boost (e.g. a TS-style pedal, drive 0, level up) instead of maxing it.',
+      groups: GUITAR_AMP(6, 5, 5, 6, 6, 4),
+      presets: [
+        { n: 'Modern Metal Rhythm', v: { gain: 6, bass: 6, mid: 5, treble: 6.5, presence: 6, master: 4 } },
+        { n: 'Djent Tight', v: { gain: 5, bass: 4.5, mid: 6, treble: 7, presence: 7, master: 4 } },
+        { n: 'Scooped Thrash', v: { gain: 7, bass: 7, mid: 2.5, treble: 7, presence: 6.5, master: 4 } },
+        { n: 'Saturated Lead', v: { gain: 8, bass: 5, mid: 7, treble: 6, presence: 5.5, master: 4.5 } },
+        { n: 'Doom Low-End', v: { gain: 7, bass: 8, mid: 4, treble: 4.5, presence: 4, master: 5 } },
+        { n: 'Crunchy Hard Rock', v: { gain: 4, bass: 5, mid: 6.5, treble: 6, presence: 5.5, master: 5 } }
+      ]
+    },
+    {
+      id: 'amp-vintage-bass', kind: 'amp', name: 'VINTAGE BASS', maker: '', model: 'Vintage Bass',
+      category: 'Valve bass amp', inst: ['bass'], acc: '#c98a4b',
+      tag: 'GENERIC AMP // VINTAGE BASS',
+      notes: 'Warm, round valve-style bass with a natural mid growl when you push GAIN. ULTRA LO adds deep lows and pulls the low mids out - great alone, can get flubby in a band mix.',
+      groups: BASS_AMP(4, 6, 6, 4, 4, 'FLAT'),
+      presets: [
+        { n: 'Motown Thump', v: { gain: 3, bass: 7, mid: 5, treble: 3, master: 4, shape: 'FLAT' } },
+        { n: 'Classic Rock Growl', v: { gain: 6.5, bass: 6, mid: 7, treble: 5, master: 4, shape: 'FLAT' } },
+        { n: 'Big Room Lows', v: { gain: 4, bass: 6, mid: 5, treble: 4, master: 4, shape: 'ULTRA LO' } },
+        { n: 'Pick Clank', v: { gain: 5, bass: 5, mid: 6, treble: 7, master: 4, shape: 'FLAT' } },
+        { n: 'Fuzz-Friendly', v: { gain: 3, bass: 6, mid: 6.5, treble: 4.5, master: 4, shape: 'FLAT' } }
+      ]
+    },
+    {
+      id: 'amp-modern-bass', kind: 'amp', name: 'MODERN BASS', maker: '', model: 'Modern Bass',
+      category: 'Solid-state bass head', inst: ['bass'], acc: '#b8ff3b',
+      tag: 'GENERIC AMP // MODERN BASS',
+      notes: 'Clean, hi-fi, lots of headroom. CONTOUR scoops the mids and lifts lows and highs for slap and modern metal; leave it off when you need to cut through guitars.',
+      groups: BASS_AMP(4, 5, 5, 6, 4, 'FLAT'),
+      presets: [
+        { n: 'Flat Studio DI', v: { gain: 4, bass: 5, mid: 5, treble: 5, master: 4, shape: 'FLAT' } },
+        { n: 'Slap Scoop', v: { gain: 4, bass: 6, mid: 3, treble: 7, master: 4, shape: 'CONTOUR' } },
+        { n: 'Modern Metal Clank', v: { gain: 5, bass: 6, mid: 4, treble: 7.5, master: 4, shape: 'CONTOUR' } },
+        { n: 'Fingerstyle Warm', v: { gain: 4, bass: 6, mid: 5.5, treble: 4, master: 4, shape: 'FLAT' } },
+        { n: 'Cut-Through Mids', v: { gain: 5, bass: 5, mid: 7, treble: 5.5, master: 4, shape: 'FLAT' } },
+        { n: 'Sub Floor', v: { gain: 4, bass: 7, mid: 4.5, treble: 4, master: 4, shape: 'ULTRA LO' } }
+      ]
+    },
+    {
+      id: 'amp-practice-combo', kind: 'amp', name: 'PRACTICE / COMBO', maker: '', model: 'Practice / Combo',
+      category: 'Small combo amp', inst: ['guitar'], acc: '#9e9e9e',
+      tag: 'GENERIC AMP // PRACTICE COMBO',
+      notes: 'Small speakers sound thin and fizzy - give it more BASS and less TREBLE/PRESENCE than you would on a big amp. Keep MASTER low and use GAIN for the tone.',
+      groups: GUITAR_AMP(4, 6, 5, 5, 4, 3),
+      presets: [
+        { n: 'Bedroom Clean', v: { gain: 2.5, bass: 6, mid: 5, treble: 5, presence: 4, master: 3 } },
+        { n: 'Quiet Crunch', v: { gain: 6, bass: 6.5, mid: 6, treble: 4.5, presence: 3.5, master: 2.5 } },
+        { n: 'Headphone Lead', v: { gain: 7.5, bass: 6, mid: 6.5, treble: 4.5, presence: 3.5, master: 3 } },
+        { n: 'Metal Practice', v: { gain: 8, bass: 7, mid: 4, treble: 5, presence: 4, master: 3 } },
+        { n: 'Busking / Acoustic-ish', v: { gain: 1.5, bass: 5, mid: 5.5, treble: 6, presence: 5, master: 5 } }
+      ]
+    },
     {
       id: 'darkglass-ao900', kind: 'amp', name: 'ALPHA·OMEGA 900', maker: 'Darkglass', model: 'Alpha·Omega 900 head',
       category: '900W bass head', inst: ['bass'], acc: '#b8ff3b',
@@ -442,6 +550,7 @@
   var widgets = {};   // control id -> { set(v) }
   var sb = null;      // supabase client when configured
 
+  function fullName(d) { return [d.maker, d.model].filter(Boolean).join(' '); }
   function allControls(d) { return d.groups.reduce(function (a, g) { return a.concat(g.controls); }, []); }
   function snap(c, v) { v = Math.max(c.min, Math.min(c.max, v)); return Math.round(v / c.step) * c.step; }
   function fmtNum(v) { return (Math.round(v * 10) / 10).toString(); }
@@ -536,6 +645,12 @@
       else arr.push({ id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, settings: settings, updated_at: new Date().toISOString() });
       all[dev] = arr; ls(LOCAL_KEY, all); return Promise.resolve();
     },
+    rename: function (dev, id, name) {
+      var all = this._all(), arr = all[dev] || [];
+      if (arr.some(function (p) { return p.id !== id && p.name.toLowerCase() === name.toLowerCase(); })) return Promise.reject(new Error('You already have a preset called "' + name + '"'));
+      arr.forEach(function (p) { if (p.id === id) { p.name = name; p.updated_at = new Date().toISOString(); } });
+      ls(LOCAL_KEY, all); return Promise.resolve();
+    },
     remove: function (dev, id) { var all = this._all(); all[dev] = (all[dev] || []).filter(function (p) { return p.id !== id; }); ls(LOCAL_KEY, all); return Promise.resolve(); },
     count: function () { var all = this._all(); return Object.keys(all).reduce(function (n, k) { return n + all[k].length; }, 0); },
     clear: function () { ls(LOCAL_KEY, {}); }
@@ -548,6 +663,12 @@
     save: function (dev, name, settings) {
       return sb.from('tone_lab_presets').upsert({ user_id: state.user.id, device_id: dev, name: name, settings: settings, updated_at: new Date().toISOString() }, { onConflict: 'user_id,device_id,name' })
         .then(function (r) { if (r.error) throw r.error; });
+    },
+    rename: function (dev, id, name) {
+      return sb.from('tone_lab_presets').update({ name: name, updated_at: new Date().toISOString() }).eq('id', id)
+        .then(function (r) {
+          if (r.error) throw r.error.code === '23505' ? new Error('You already have a preset called "' + name + '"') : r.error;
+        });
     },
     remove: function (dev, id) { return sb.from('tone_lab_presets').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; }); }
   };
@@ -578,7 +699,7 @@
     if (!list.length) { box.appendChild(el('div', { class: 'empty' }, 'Nothing here yet for that filter - request one below.')); return; }
     list.forEach(function (d) {
       var b = el('button', { class: 'dev', type: 'button', style: '--acc:' + d.acc, 'aria-current': String(d === state.device) });
-      b.appendChild(el('b', null, d.maker + ' ' + d.model));
+      b.appendChild(el('b', null, fullName(d)));
       b.appendChild(el('small', null, d.category + ' · ' + d.inst.join(' / ')));
       b.addEventListener('click', function () { selectDevice(d); });
       box.appendChild(b);
@@ -595,7 +716,7 @@
     var d = state.device;
     $('enc').style.setProperty('--acc', d.acc);
     $('dName').textContent = d.name;
-    $('dSub').textContent = d.maker.toUpperCase() + ' ' + d.model.toUpperCase() + ' · ' + d.category.toUpperCase();
+    $('dSub').textContent = (d.maker ? fullName(d) + ' · ' : 'Generic · ').toUpperCase() + d.category.toUpperCase();
     $('dNotes').textContent = d.notes;
     $('dTag').textContent = d.tag;
     $('userHead').textContent = 'YOUR ' + d.name + ' PRESETS';
@@ -644,6 +765,8 @@
       var item = el('div', { class: 'pi' });
       var nm = el('button', { class: 'nm', type: 'button', title: 'Load' }, p.name);
       nm.addEventListener('click', function () { loadUserPreset(p); });
+      var ed = el('button', { class: 'ed', type: 'button', title: 'Rename', 'aria-label': 'Rename ' + p.name }, '\u270e');
+      ed.addEventListener('click', function () { startRename(item, p); });
       var x = el('button', { class: 'x', type: 'button', title: 'Delete', 'aria-label': 'Delete ' + p.name }, '×');
       x.addEventListener('click', function () {
         if (!x.dataset.armed) {
@@ -653,8 +776,31 @@
         }
         store().remove(state.device.id, p.id).then(refreshPresets).then(function () { toast('Deleted'); }).catch(function (e) { toast(e.message || 'Delete failed', true); });
       });
-      item.appendChild(nm); item.appendChild(x); box.appendChild(item);
+      item.appendChild(nm); item.appendChild(ed); item.appendChild(x); box.appendChild(item);
     });
+  }
+
+  function startRename(item, p) {
+    var input = el('input', { type: 'text', class: 'rn', maxlength: '60', 'aria-label': 'New name for ' + p.name });
+    input.value = p.name;
+    item.innerHTML = ''; item.appendChild(input);
+    input.focus(); input.select();
+    var done = false;
+    function finish(save) {
+      if (done) return; done = true;
+      var name = input.value.trim().replace(/\s+/g, ' ');
+      if (!save || !name || name === p.name) { renderUserList(); return; }
+      input.disabled = true;
+      store().rename(state.device.id, p.id, name)
+        .then(refreshPresets)
+        .then(function () { toast('Renamed to "' + name + '"'); })
+        .catch(function (e) { toast('Rename failed: ' + (e.message || e), true); renderUserList(); });
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', function () { finish(true); });
   }
 
   function loadUserPreset(p) {
@@ -679,6 +825,8 @@
 
   function setKind(kind) {
     state.kind = kind;
+    var fk = $('fbKind');
+    if (fk.value === 'pedal_request' || fk.value === 'amp_request') { fk.value = kind + '_request'; syncFbKind(); }
     root.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.kind === kind)); });
     var list = visibleDevices();
     if (list.indexOf(state.device) < 0) {
@@ -723,7 +871,7 @@
   $('presetName').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('saveBtn').click(); });
 
   $('copyBtn').addEventListener('click', function () {
-    var d = state.device, lines = [d.maker + ' ' + d.model + ' - ' + $('mode').textContent.replace('MODE: ', '')];
+    var d = state.device, lines = [fullName(d) + ' - ' + $('mode').textContent.replace('MODE: ', '')];
     d.groups.forEach(function (g) {
       lines.push('[' + g.title + ']');
       g.controls.forEach(function (c) {
@@ -755,6 +903,7 @@
   function syncFbKind() {
     var k = $('fbKind').value;
     $('fbGearWrap').style.display = (k === 'pedal_request' || k === 'amp_request') ? '' : 'none';
+    $('fbGear').placeholder = k === 'amp_request' ? 'e.g. a 1x12 valve combo, or brand + model' : 'e.g. Boss BD-2 Blues Driver';
   }
   $('fbKind').addEventListener('change', syncFbKind);
   $('fbForm').addEventListener('submit', function (e) {
