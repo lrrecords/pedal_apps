@@ -23,13 +23,19 @@ EasyFunnels Custom HTML element, or host it on Cloudflare Pages.
 **Amps**
 | App id | Gear | Controls |
 |---|---|---|
+| `amp-clean-american` | Clean American (generic) | Gain, Bass, Mid, Treble, Presence, Master |
+| `amp-british-crunch` | British Crunch (generic) | Gain, Bass, Mid, Treble, Presence, Master |
+| `amp-high-gain-modern` | High-Gain Modern (generic) | Gain, Bass, Mid, Treble, Presence, Master |
+| `amp-vintage-bass` | Vintage Bass (generic) | Gain, Bass, Mid, Treble, Shape (Flat / Contour / Ultra Lo), Master |
+| `amp-modern-bass` | Modern Bass (generic) | Gain, Bass, Mid, Treble, Shape (Flat / Contour / Ultra Lo), Master |
+| `amp-practice-combo` | Practice / Combo (generic) | Gain, Bass, Mid, Treble, Presence, Master |
 | `darkglass-ao900` | Darkglass Alpha·Omega 900 | Passive/Active, Engine on/off, Comp, Drive, Level, Blend, Alpha/Omega, Bite, Growl, Gain, Bass 80 / 250 / 500 / 1.5k / 3k / Treble 5k, Master |
 
 Every device has 5–8 factory presets ("Tone Lab presets"). These are our own starting points, not manufacturer settings.
 
 **Features**
 - Knobs: drag up/down, arrow keys, or double-click to reset. Each one shows a value and a clock position ("2:30").
-- Users save their own presets per device, next to the factory ones.
+- Users save their own presets per device, next to the factory ones, and can rename (✎) or delete (×) them.
 - Logins (email + password, magic link, password reset) through Supabase. Each user's presets follow them to any device.
 - Without logins, presets save in the browser. When someone signs in, they get an offer to copy those browser presets into their account.
 - Old Fraggles EQ presets (`fraggles_eq_user` in localStorage) are carried over automatically.
@@ -80,6 +86,7 @@ Add one object to the `DEVICES` array in `index.html`. The helpers make it short
 - `N(id, label, default)` is a 0–10 vertical slider
 - `DB(id, label, range)` is a ±range dB fader
 - `SW(id, label, ['A','B'], default)` is a switch
+- `GUITAR_AMP(gain, bass, mid, treble, presence, master)` / `BASS_AMP(gain, bass, mid, treble, master, shape)` give a generic amp's full control layout. Leave `maker: ''` for a brandless amp.
 
 Never rename a control `id` or device `id` after release. Saved presets refer to them.
 
