@@ -30,6 +30,7 @@ EasyFunnels Custom HTML element, or host it on Cloudflare Pages.
 | `amp-modern-bass` | Modern Bass (generic) | Gain, Bass, Mid, Treble, Shape (Flat / Contour / Ultra Lo), Master |
 | `amp-practice-combo` | Practice / Combo (generic) | Gain, Bass, Mid, Treble, Presence, Master |
 | `darkglass-ao900` | Darkglass Alpha·Omega 900 | Passive/Active, Engine on/off, Comp, Drive, Level, Blend, Alpha/Omega, Bite, Growl, Gain, Bass 80 / 250 / 500 / 1.5k / 3k / Treble 5k, Master |
+| `peavey-max-700` | Peavey MAX 700 | Pad, Pre Gain, Bright, Contour, Low 40 / Mid / Mid Shift (200 Hz–2 kHz) / High 7k (±15 dB), Volume, DDT, Line Level, XLR Pre/Post, Crossover Freq + Balance |
 
 Every device has 5–8 factory presets ("Tone Lab presets"). These are our own starting points, not manufacturer settings.
 
@@ -86,6 +87,7 @@ Add one object to the `DEVICES` array in `index.html`. The helpers make it short
 - `N(id, label, default)` is a 0–10 vertical slider
 - `DB(id, label, range)` is a ±range dB fader
 - `SW(id, label, ['A','B'], default)` is a switch
+- `KDB(id, label, range)` is a centre-detent ±range dB knob; `KHZ(id, label, default, lowHz, highHz)` is a 0–10 sweep knob that also shows the approximate frequency
 - `GUITAR_AMP(gain, bass, mid, treble, presence, master)` / `BASS_AMP(gain, bass, mid, treble, master, shape)` give a generic amp's full control layout. Leave `maker: ''` for a brandless amp.
 
 Never rename a control `id` or device `id` after release. Saved presets refer to them.

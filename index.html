@@ -116,6 +116,8 @@
   #btlab .knob{width:54px;height:54px}
   #btlab .knob .ptr{height:19px;transform-origin:50% 22px}
   #btlab .vs-wrap{height:150px}
+  #btlab .ctls.wrap{display:grid;grid-template-columns:1fr 1fr;row-gap:14px;justify-items:center}
+  #btlab .tag{position:static;display:block;text-align:right;margin-top:12px}
 }
 </style>
 
@@ -259,6 +261,18 @@
 
   var EQ_BANDS = ['31.25', '62.5', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
   function eq(arr, extra) { var v = {}; arr.forEach(function (x, i) { v['b' + i] = x; }); return Object.assign(v, extra || {}); }
+  // Centre-detent +/- dB knob (e.g. +/-15 dB active EQ).
+  function KDB(id, label, range) { return { id: id, label: label, type: 'knob', min: -range, max: range, step: 1, def: 0, unit: 'dB', help: 'Centre = flat' }; }
+  // 0-10 knob that also shows the approximate frequency it sweeps (log taper lo..hi Hz).
+  function KHZ(id, label, def, lo, hi) {
+    var c = K(id, label, def, Math.round(lo) + ' Hz to ' + (hi >= 1000 ? hi / 1000 + ' kHz' : hi + ' Hz'));
+    c.disp = function (v) {
+      var hz = lo * Math.pow(hi / lo, v / 10);
+      return '~' + (hz >= 1000 ? (Math.round(hz / 100) / 10) + 'k' : Math.round(hz / 10) * 10) + ' Hz';
+    };
+    return c;
+  }
+
   // Generic amp layouts. Guitar: gain, bass, mid, treble, presence, master.
   // Bass: presence is swapped for a SHAPE switch (flat / contour scoop / ultra-low).
   function GUITAR_AMP(g, b, m, t, p, mv) {
@@ -516,6 +530,29 @@
         { n: 'Vintage Rock Grit', v: { engine: 'ON', comp: 3, drive: 3.5, level: 5, blend: 4, mod: 'ALPHA', bite: 'OFF', growl: 'OFF', bass: 2, m250: 1, m500: 2, m1k5: 1, m3k: -1, treble: -1 } },
         { n: 'Slap Sparkle (engine off)', v: { engine: 'OFF', comp: 5, gain: 5, bass: 4, m250: -3, m500: -4, m1k5: 0, m3k: 3, treble: 5 } }
       ]
+    },
+    {
+      id: 'peavey-max-700', kind: 'amp', name: 'MAX 700', maker: 'Peavey', model: 'MAX 700 head',
+      category: '700W bass head', inst: ['bass'], acc: '#4da3ff',
+      tag: 'BASS HEAD // 3-BAND EQ + SWEEP MID + CROSSOVER',
+      notes: 'Solid-state 700 W head (2 ohms). LOW and HIGH are +/-15 dB shelves at 40 Hz and 7 kHz; MID is +/-15 dB at whatever MID SHIFT picks (200 Hz to 2 kHz). CONTOUR adds the scooped "smiley" voicing as you turn it up (0 = off). BRIGHT is +8 dB at 8 kHz. Use the -10 dB PAD for hot active basses. Keep DDT on to protect your speakers. The crossover only affects the LOW/HIGH OUT jacks for bi-amping; the XLR line out is before VOLUME.',
+      groups: [
+        { title: 'INPUT', controls: [SW('pad', 'PAD', ['OFF', '-10 dB'], 'OFF'), K('pregain', 'PRE GAIN', 5)] },
+        { title: 'VOICING', controls: [SW('bright', 'BRIGHT', ['OFF', 'ON'], 'OFF'), K('contour', 'CONTOUR', 0, '0 = no voicing, up = more scoop')] },
+        { title: 'EQ (+/-15 dB)', wrap: true, controls: [KDB('low', 'LOW 40', 15), KDB('mid', 'MID', 15), KHZ('shift', 'MID SHIFT', 5, 200, 2000), KDB('high', 'HIGH 7K', 15)] },
+        { title: 'OUTPUT', controls: [K('vol', 'VOLUME', 3), SW('ddt', 'DDT', ['ON', 'OFF'], 'ON')] },
+        { title: 'XLR LINE OUT', controls: [K('line', 'LINE LEVEL', 5), SW('xlr', 'XLR', ['PRE EQ', 'POST EQ'], 'PRE EQ')] },
+        { title: 'CROSSOVER (BI-AMP)', controls: [KHZ('xfreq', 'FREQ', 5, 100, 1000), K('xbal', 'BALANCE', 5, 'Centre = balanced lows/highs')] }
+      ],
+      presets: [
+        { n: 'Flat Starting Point', v: { pad: 'OFF', bright: 'OFF', pregain: 5, contour: 0, low: 0, mid: 0, shift: 5, high: 0, vol: 3, ddt: 'ON' } },
+        { n: 'Rock Pick Punch', v: { pregain: 6, contour: 0, low: 4, mid: 5, shift: 6.5, high: 3, bright: 'OFF' } },
+        { n: 'Slap Scoop', v: { pregain: 4.5, contour: 6, low: 5, mid: -3, shift: 4, high: 5, bright: 'ON' } },
+        { n: 'Motown Warm (flats)', v: { pregain: 5, contour: 0, low: 5, mid: 2, shift: 2, high: -6, bright: 'OFF' } },
+        { n: 'Metal Grind Cut', v: { pregain: 7, contour: 3, low: 4, mid: 4, shift: 7.5, high: 4, bright: 'ON' } },
+        { n: 'Hot Active Bass', v: { pad: '-10 dB', pregain: 5, contour: 2, low: 2, mid: 0, shift: 5, high: 2, bright: 'OFF' } },
+        { n: 'Fingerstyle Growl', v: { pregain: 6, contour: 1, low: 3, mid: 6, shift: 3.5, high: 0, bright: 'OFF' } }
+      ]
     }
   ];
 
@@ -556,6 +593,7 @@
   function fmtNum(v) { return (Math.round(v * 10) / 10).toString(); }
   function fmt(c, v) {
     if (c.type === 'switch') return v;
+    if (c.disp) return c.disp(v);
     if (c.unit === 'dB') return (v > 0 ? '+' : '') + fmtNum(v) + ' dB';
     return fmtNum(v);
   }
@@ -581,8 +619,8 @@
       cur = snap(c, v);
       ptr.style.transform = 'rotate(' + (-135 + 270 * (cur - c.min) / (c.max - c.min)) + 'deg)';
       knob.setAttribute('aria-valuenow', cur);
-      knob.setAttribute('aria-valuetext', fmtNum(cur) + ' (' + clock(c, cur) + ')');
-      val.textContent = fmtNum(cur) + ' · ' + clock(c, cur);
+      knob.setAttribute('aria-valuetext', fmt(c, cur) + ' (' + clock(c, cur) + ')');
+      val.textContent = fmt(c, cur) + ' · ' + clock(c, cur);
       if (fire) onChange(c.id, cur);
     }
     var startY = 0, startV = 0, dragging = false;
@@ -724,7 +762,7 @@
     d.groups.forEach(function (g) {
       var gEl = el('div', { class: 'group' });
       gEl.appendChild(el('h3', null, g.title));
-      var row = el('div', { class: 'ctls' });
+      var row = el('div', { class: g.wrap ? 'ctls wrap' : 'ctls' });
       g.controls.forEach(function (c) {
         var w = c.type === 'knob' ? buildKnob(c, onUserChange) : c.type === 'switch' ? buildSwitch(c, onUserChange) : buildSlider(c, onUserChange);
         widgets[c.id] = w; row.appendChild(w.node);
@@ -1049,6 +1087,7 @@
   state.device = start;
   state.kind = start.kind;
   root.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.kind === state.kind)); });
+  $('fbKind').value = state.kind + '_request'; syncFbKind();
   renderDeviceList(); renderDevice(); renderAcct();
   initAuth().then(function () { renderAcct(); renderImportBanner(); return refreshPresets(); });
 })();
